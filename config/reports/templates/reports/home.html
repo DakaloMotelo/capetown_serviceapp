@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Service Issues</title>
+    <meta http-equiv="refresh" content="5">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+        }
+
+        .navbar {
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px;
+            font-size: 20px;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .status {
+            padding: 5px 10px;
+            border-radius: 5px;
+            color: white;
+            font-size: 12px;
+        }
+
+        .pending { background-color: orange; }
+        .in-progress { background-color: blue; }
+        .resolved { background-color: green; }
+
+        .btn {
+            background-color: #3498db;
+            color: white;
+            padding: 10px 15px;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .btn:hover {
+            background-color: #2980b9;
+        }
+    </style>
+</head>
+
+<body>
+    {% if messages %}
+    {% for message in messages %}
+        <div style="color: green; font-weight: bold;">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+
+<div class="navbar">
+    Service Issue Reporting System
+</div>
+
+<div class="container">
+
+    <a href="/report/" class="btn">+ Report New Issue</a>
+
+    <h2>Reported Issues</h2>
+
+    {% for report in reports %}
+        <div class="card">
+            <h3>{{ report.title }}</h3>
+            <p>{{ report.description }}</p>
+
+            <p><strong>Type:</strong> {{ report.issue_type }}</p>
+            <p><strong>Location:</strong> {{ report.location }}</p>
+
+        <p>
+  <strong>Status:</strong>
+  <span class="status {{ report.status|lower|slugify }}">
+    {{ report.status }}
+  </span>
+</p>
+
+            {% if report.image %}
+                <img src="{{ report.image.url }}" width="200">
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>No issues reported yet.</p>
+    {% endfor %}
+
+</div>
+<script>
+const socket = new WebSocket("ws://" + window.location.host + "/ws/notifications/");
+
+socket.onmessage = function(event) {
+    const data = JSON.parse(event.data);
+
+    
+    alert(data.message);
+
+    location.reload();
+};
+
+socket.onclose = function(event) {
+    console.log("WebSocket closed");
+};
+</script>
+</body>
+</html>
+
